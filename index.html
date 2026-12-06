@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>獵人公會手帳｜魔物圖鑑・大小金冠・勳章成就紀錄</title>
+  <style>
+    :root {
+      --bg-dark: #141210;
+      --bg-card: #1e1b18;
+      --bg-card-hover: #27231f;
+      --border-gold: #8c6d3f;
+      --border-subtle: #383129;
+      --gold-bright: #e6b85c;
+      --gold-dim: #a88444;
+      --silver-crown: #b8c4d0;
+      --red-crimson: #9e2a2b;
+      --green-done: #4a8c5c;
+      --text-main: #ede6d6;
+      --text-muted: #9e9484;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 0%, #262019 0%, #141210 70%);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* 頂部公會橫幅 */
+    header {
+      background: linear-gradient(180deg, #241d15 0%, #181411 100%);
+      border-bottom: 2px solid var(--border-gold);
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .guild-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+      padding: 2px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      background: rgba(230, 184, 92, 0.08);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #f7eedc;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* 進度儀表板 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #110f0d;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #2e2822;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #9c722c, var(--gold-bright));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* 分頁與工具列 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: rgba(230, 184, 92, 0.15);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-small {
+      background: #2a2520;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-small:hover {
+      border-color: var(--gold-dim);
+      background: #352e28;
+    }
+
+    .btn-danger:hover {
+      border-color: #c94a4a;
+      color: #ff9e9e;
+    }
+
+    /* 搜尋與篩選列 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input, .select-filter {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-input:focus, .select-filter:focus {
+      border-color: var(--gold-bright);
+    }
+
+    /* 魔物圖鑑網格 */
+    .monster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .monster-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .monster-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #52473b;
+    }
+
+    .monster-card.all-complete {
+      border-color: var(--border-gold);
+      background: linear-gradient(145deg, #241f18 0%, #1c1915 100%);
+    }
+
+    .monster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .monster-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f5ecda;
+    }
+
+    .monster-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tag-type {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #2b251f;
+      border: 1px solid #453b31;
+      color: #d4c4a8;
+      white-space: nowrap;
+    }
+
+    .weakness-row {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #332c25;
+    }
+
+    .weakness-row span {
+      color: #e09f5a;
+      font-weight: 600;
+    }
+
+    /* 三項勾選按鈕群 */
+    .check-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .check-btn {
+      background: #141210;
+      border: 1px solid #363029;
+      color: var(--text-muted);
+      padding: 7px 4px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .check-btn:hover {
+      border-color: #6b5d4d;
+    }
+
+    .check-btn.active-hunted {
+      background: rgba(74, 140, 92, 0.2);
+      border-color: var(--green-done);
+      color: #8ee0a4;
+      font-weight: 600;
+    }
+
+    .check-btn.active-mini {
+      background: rgba(184, 196, 208, 0.16);
+      border-color: var(--silver-crown);
+      color: #e3edf7;
+      font-weight: 600;
+    }
+
+    .check-btn.active-giant {
+      background: rgba(230, 184, 92, 0.2);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    /* 成就列表 */
+    .achievement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ach-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .ach-item:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .ach-item.unlocked {
+      border-color: var(--border-gold);
+      background: rgba(230, 184, 92, 0.06);
+    }
+
+    .ach-info h3 {
+      font-size: 1rem;
+      color: #f3ead8;
+      margin-bottom: 2px;
+    }
+
+    .ach-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .ach-status {
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid #3d352c;
+      color: var(--text-muted);
+    }
+
+    .ach-item.unlocked .ach-status {
+      background: var(--gold-bright);
+      color: #1a150e;
+      border-color: var(--gold-bright);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 提示訊息 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2b241b;
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="guild-badge">HUNTER'S GUILD ARCHIVE</div>
+    <h1>獵人公會生態與金冠手帳</h1>
+    <p class="subtitle">大型魔物討伐・大小金冠收集・公會勳章成就進度紀錄</p>
+  </header>
+
+  <div class="container">
+    <!-- 總進度儀表板 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>大型魔物圖鑑</span>
+          <span id="stat-hunted-text">0 / 0</span>
+        </div>
+        <div class="stat-value" id="stat-hunted-pct">0%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-hunted"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>最小金冠收集</span>
+          <span id="stat-mini-text">0 / 0</span>
+        </div>
+        <div class="stat-value" id="stat-mini-pct">0%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-mini"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>最大金冠收集</span>
+          <span id="stat-giant-text">0 / 0</span>
+        </div>
+        <div class="stat-value" id="stat-giant-pct">0%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-giant"></div></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <span>公會勳章成就</span>
+          <span id="stat-ach-text">0 / 0</span>
+        </div>
+        <div class="stat-value" id="stat-ach-pct">0%</div>
+        <div class="progress-bar"><div class="progress-fill" id="bar-ach"></div></div>
+      </div>
+    </div>
+
+    <!-- 分頁切換與存檔工具 -->
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="monsters">🐉 魔物圖鑑與金冠</button>
+        <button class="tab-btn" data-tab="achievements">🏆 公會勳章成就</button>
+      </div>
+      <div class="actions">
+        <button class="btn-small" onclick="exportData()">📤 匯出存檔</button>
+        <button class="btn-small" onclick="document.getElementById('import-file').click()">📥 匯入存檔</button>
+        <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)" />
+        <button class="btn-small btn-danger" onclick="resetData()">重置紀錄</button>
+      </div>
+    </div>
+
+    <!-- 分頁 1：魔物圖鑑 -->
+    <section id="section-monsters">
+      <div class="filter-bar">
+        <input type="text" id="search-monster" class="search-input" placeholder="搜尋魔物名稱、別稱或弱點屬性..." oninput="renderMonsters()" />
+        <select id="filter-species" class="select-filter" onchange="renderMonsters()">
+          <option value="ALL">所有種族分類</option>
+          <option value="飛龍種">飛龍種</option>
+          <option value="獸龍種">獸龍種</option>
+          <option value="牙龍種">牙龍種</option>
+          <option value="古龍種">古龍種</option>
+          <option value="海龍種">海龍種</option>
+          <option value="牙獸種">牙獸種</option>
+        </select>
+        <select id="filter-status" class="select-filter" onchange="renderMonsters()">
+          <option value="ALL">全部進度狀態</option>
+          <option value="MISSING_CROWN">尚缺大小金冠</option>
+          <option value="UNHUNTED">尚未討伐</option>
+          <option value="COMPLETED">已全制霸（圖鑑＋雙金）</option>
+        </select>
+      </div>
+
+      <div class="monster-grid" id="monster-grid"></div>
+    </section>
+
+    <!-- 分頁 2：成就紀錄 -->
+    <section id="section-achievements" class="hidden">
+      <div class="filter-bar">
+        <input type="text" id="search-ach" class="search-input" placeholder="搜尋勳章名稱或達成條件..." oninput="renderAchievements()" />
+        <select id="filter-ach-status" class="select-filter" onchange="renderAchievements()">
+          <option value="ALL">全部勳章</option>
+          <option value="LOCKED">未獲得</option>
+          <option value="UNLOCKED">已獲得</option>
+        </select>
+      </div>
+
+      <div class="achievement-list" id="achievement-list"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">已儲存紀錄</div>
+
+  <script>
+    // ==========================================
+    // 1. 遊戲資料庫（你可自由在此擴充魔物與成就清單）
+    // ==========================================
+    const MONSTERS_DATA = [
+      { id: "rathalos", name: "火龍", title: "天空的王者", species: "飛龍種", weakness: "龍 / 雷", hasCrown: true },
+      { id: "rathian", name: "雌火龍", title: "陸地的女王", species: "飛龍種", weakness: "龍 / 雷", hasCrown: true },
+      { id: "diablos", name: "角龍", title: "砂原的暴君", species: "飛龍種", weakness: "冰 / 水", hasCrown: true },
+      { id: "tigrex", name: "轟龍", title: "絕對強者", species: "飛龍種", weakness: "雷 / 龍", hasCrown: true },
+      { id: "nargacuga", name: "迅龍", title: "月下疾風", species: "飛龍種", weakness: "雷 / 火", hasCrown: true },
+      { id: "zinogre", name: "雷狼龍", title: "無雙的狩人", species: "牙龍種", weakness: "冰", hasCrown: true },
+      { id: "odogaron", name: "慘爪龍", title: "深紅獵犬", species: "牙龍種", weakness: "冰 / 麻痺", hasCrown: true },
+      { id: "brachydios", name: "碎龍", title: "爆破拳鬥士", species: "獸龍種", weakness: "水 / 冰", hasCrown: true },
+      { id: "deviljho", name: "恐暴龍", title: "貪婪的霸王", species: "獸龍種", weakness: "雷 / 龍", hasCrown: true },
+      { id: "glavenus", name: "斬龍", title: "灼熱之刃", species: "獸龍種", weakness: "水 / 龍", hasCrown: true },
+      { id: "rajang", name: "金獅子", title: "牙獸之王", species: "牙獸種", weakness: "冰", hasCrown: true },
+      { id: "mizutsune", name: "泡狐龍", title: "妖豔之舞", species: "海龍種", weakness: "雷 / 龍", hasCrown: true },
+      { id: "lagiacrus", name: "海龍", title: "大洋支配者", species: "海龍種", weakness: "火", hasCrown: true },
+      { id: "nergigante", name: "滅盡龍", title: "古龍吞噬者", species: "古龍種", weakness: "雷 / 龍", hasCrown: true },
+      { id: "teostra", name: "炎王龍", title: "煉獄皇帝", species: "古龍種", weakness: "水 / 冰", hasCrown: true },
+      { id: "kushala", name: "鋼龍", title: "風翔龍", species: "古龍種", weakness: "雷 / 龍", hasCrown: true },
+      { id: "velkhana", name: "冰呪龍", title: "冰霜古龍", species: "古龍種", weakness: "火 / 龍", hasCrown: true },
+      { id: "fatalis", name: "黑龍", title: "傳說中的禁忌古龍", species: "古龍種", weakness: "龍 / 火", hasCrown: false }
+    ];
+
+    const ACHIEVEMENTS_DATA = [
+      { id: "ach_first_hunt", name: "見習獵人的第一步", desc: "完成第一次大型魔物狩獵任務。" },
+      { id: "ach_100_hunts", name: "百戰老練獵人", desc: "累計成功狩獵 100 頭大型魔物。" },
+      { id: "ach_500_hunts", name: "公會傳奇人物", desc: "累計成功狩獵 500 頭大型魔物。" },
+      { id: "ach_capture_50", name: "生態研究專家", desc: "成功捕獲 50 頭大型魔物。" },
+      { id: "ach_elder_slayer", name: "古龍觀測者", desc: "討伐超過 50 頭古龍種魔物。" },
+      { id: "ach_mini_master", name: "最小金冠收藏家", desc: "收集所有對象魔物的最小金冠紀錄。" },
+      { id: "ach_giant_master", name: "最大金冠收藏家", desc: "收集所有對象魔物的最大金冠紀錄。" },
+      { id: "ach_env_life", name: "稀少環境生物愛好者", desc: "捕獲所有地區的幻之環境生物。" },
+      { id: "ach_arena_50", name: "鬥技場制霸者", desc: "完成 50 次鬥技場大會任務。" },
+      { id: "ach_guild_card", name: "超越蒼藍的星辰（白金獎盃）", desc: "獲得所有公會勳章成就。" }
+    ];
+
+    // ==========================================
+    // 2. 狀態管理與 LocalStorage
+    // ==========================================
+    const STORAGE_KEY = "mh_hunter_guild_progress_v1";
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error("讀取存檔失敗", e);
+      }
+      return { monsters: {}, achievements: {} };
+    }
+
+    function saveState(msg = "已自動儲存公會紀錄") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+      showToast(msg);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    // ==========================================
+    // 3. 互動切換邏輯
+    // ==========================================
+    function toggleMonsterField(id, field) {
+      if (!state.monsters[id]) {
+        state.monsters[id] = { hunted: false, mini: false, giant: false };
+      }
+      state.monsters[id][field] = !state.monsters[id][field];
+
+      // 獲得金冠時，自動勾選已討伐圖鑑
+      if ((field === "mini" || field === "giant") && state.monsters[id][field]) {
+        state.monsters[id].hunted = true;
+      }
+
+      saveState();
+      renderMonsters();
+    }
+
+    function toggleAchievement(id) {
+      state.achievements[id] = !state.achievements[id];
+      saveState();
+      renderAchievements();
+    }
+
+    // ==========================================
+    // 4. 渲染畫面與進度計算
+    // ==========================================
+    function renderMonsters() {
+      const grid = document.getElementById("monster-grid");
+      const keyword = document.getElementById("search-monster").value.trim().toLowerCase();
+      const speciesFilter = document.getElementById("filter-species").value;
+      const statusFilter = document.getElementById("filter-status").value;
+
+      grid.innerHTML = "";
+
+      MONSTERS_DATA.forEach((m) => {
+        const rec = state.monsters[m.id] || { hunted: false, mini: false, giant: false };
+        const isCompleted = m.hasCrown ? (rec.hunted && rec.mini && rec.giant) : rec.hunted;
+
+        // 篩選條件
+        if (speciesFilter !== "ALL" && m.species !== speciesFilter) return;
+        if (statusFilter === "MISSING_CROWN" && (!m.hasCrown || (rec.mini && rec.giant))) return;
+        if (statusFilter === "UNHUNTED" && rec.hunted) return;
+        if (statusFilter === "COMPLETED" && !isCompleted) return;
+
+        if (keyword) {
+          const matchText = `${m.name} ${m.title} ${m.species} ${m.weakness}`.toLowerCase();
+          if (!matchText.includes(keyword)) return;
+        }
+
+        const card = document.createElement("div");
+        card.className = `monster-card ${isCompleted ? "all-complete" : ""}`;
+
+        const crownButtons = m.hasCrown
+          ? `
+            <button class="check-btn ${rec.mini ? "active-mini" : ""}" onclick="toggleMonsterField('${m.id}', 'mini')">
+              👑 最小金冠
+            </button>
+            <button class="check-btn ${rec.giant ? "active-giant" : ""}" onclick="toggleMonsterField('${m.id}', 'giant')">
+              👑 最大金冠
+            </button>
+          `
+          : `
+            <button class="check-btn" disabled style="opacity:0.35; cursor:not-allowed;">無小金尺寸</button>
+            <button class="check-btn" disabled style="opacity:0.35; cursor:not-allowed;">固定尺寸</button>
+          `;
+
+        card.innerHTML = `
+          <div>
+            <div class="monster-top">
+              <div>
+                <div class="monster-name">${m.name}</div>
+                <div class="monster-meta">${m.title}</div>
+              </div>
+              <span class="tag-type">${m.species}</span>
+            </div>
+            <div class="weakness-row">有效弱點屬性：<span>${m.weakness}</span></div>
+          </div>
+          <div class="check-group">
+            <button class="check-btn ${rec.hunted ? "active-hunted" : ""}" onclick="toggleMonsterField('${m.id}', 'hunted')">
+              ${rec.hunted ? "✔ 已登錄圖鑑" : "○ 登錄圖鑑"}
+            </button>
+            ${crownButtons}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderAchievements() {
+      const list = document.getElementById("achievement-list");
+      const keyword = document.getElementById("search-ach").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("filter-ach-status").value;
+
+      list.innerHTML = "";
+
+      ACHIEVEMENTS_DATA.forEach((ach) => {
+        const unlocked = !!state.achievements[ach.id];
+
+        if (statusFilter === "LOCKED" && unlocked) return;
+        if (statusFilter === "UNLOCKED" && !unlocked) return;
+        if (keyword && !`${ach.name} ${ach.desc}`.toLowerCase().includes(keyword)) return;
+
+        const item = document.createElement("div");
+        item.className = `ach-item ${unlocked ? "unlocked" : ""}`;
+        item.onclick = () => toggleAchievement(ach.id);
+
+        item.innerHTML = `
+          <div class="ach-info">
+            <h3>${unlocked ? "🏅" : "🔒"} ${ach.name}</h3>
+            <p>${ach.desc}</p>
+          </div>
+          <div class="ach-status">${unlocked ? "已獲得" : "未達成"}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function updateStats() {
+      const totalMonsters = MONSTERS_DATA.length;
+      const crownTargets = MONSTERS_DATA.filter((m) => m.hasCrown).length;
+
+      let huntedCount = 0;
+      let miniCount = 0;
+      let giantCount = 0;
+
+      MONSTERS_DATA.forEach((m) => {
+        const rec = state.monsters[m.id];
+        if (!rec) return;
+        if (rec.hunted) huntedCount++;
+        if (m.hasCrown && rec.mini) miniCount++;
+        if (m.hasCrown && rec.giant) giantCount++;
+      });
+
+      const totalAch = ACHIEVEMENTS_DATA.length;
+      const unlockedAch = ACHIEVEMENTS_DATA.filter((a) => state.achievements[a.id]).length;
+
+      setStatUI("hunted", huntedCount, totalMonsters);
+      setStatUI("mini", miniCount, crownTargets);
+      setStatUI("giant", giantCount, crownTargets);
+      setStatUI("ach", unlockedAch, totalAch);
+    }
+
+    function setStatUI(key, current, total) {
+      const pct = total === 0 ? 0 : Math.round((current / total) * 100);
+      document.getElementById(`stat-${key}-text`).textContent = `${current} / ${total}`;
+      document.getElementById(`stat-${key}-pct`).textContent = `${pct}%`;
+      document.getElementById(`bar-${key}`).style.width = `${pct}%`;
+    }
+
+    // ==========================================
+    // 5. 分頁切換 & 匯出 / 匯入存檔
+    // ==========================================
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const target = btn.dataset.tab;
+        document.getElementById("section-monsters").classList.toggle("hidden", target !== "monsters");
+        document.getElementById("section-achievements").classList.toggle("hidden", target !== "achievements");
+      });
+    });
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MH_Hunter_Log_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出存檔 JSON");
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed === "object") {
+            state = {
+              monsters: parsed.monsters || {},
+              achievements: parsed.achievements || {}
+            };
+            saveState("存檔匯入成功！");
+            renderMonsters();
+            renderAchievements();
+          }
+        } catch (err) {
+          alert("存檔格式錯誤，請選擇正確的 JSON 備份檔。");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetData() {
+      if (confirm("確定要清空所有圖鑑、大小金冠與成就紀錄嗎？建議先匯出備份。")) {
+        state = { monsters: {}, achievements: {} };
+        saveState("已重置所有公會紀錄");
+        renderMonsters();
+        renderAchievements();
+      }
+    }
+
+    // 初始化
+    updateStats();
+    renderMonsters();
+    renderAchievements();
+  </script>
+</body>
+</html>
